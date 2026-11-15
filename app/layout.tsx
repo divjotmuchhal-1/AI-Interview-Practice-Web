@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { PACK_PRICE_USD, PACK_SESSIONS, PACK_VALID_DAYS } from '@/lib/sessionLimits';
 import './globals.css';
 
 const TITLE = 'AI OA & Coding Interview Prep: Debug Real Code with an AI Coach';
@@ -51,9 +52,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               applicationCategory: 'EducationalApplication',
               operatingSystem: 'Web',
               description: DESCRIPTION,
+              // Read from the same constants the paywall and checkout use, so a
+              // price change cannot leave search engines quoting an old plan.
               offers: [
-                { '@type': 'Offer', name: 'Free',  price: '0', priceCurrency: 'USD' },
-                { '@type': 'Offer', name: 'Pro',   price: '9', priceCurrency: 'USD' },
+                { '@type': 'Offer', name: 'Free', price: '0', priceCurrency: 'USD' },
+                {
+                  '@type': 'Offer',
+                  name: 'Session Pack',
+                  description: `${PACK_SESSIONS} AI-coached sessions, valid ${PACK_VALID_DAYS} days. One-time purchase, not a subscription.`,
+                  price: String(PACK_PRICE_USD),
+                  priceCurrency: 'USD',
+                },
               ],
             }),
           }}
