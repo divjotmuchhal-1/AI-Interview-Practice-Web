@@ -4,10 +4,10 @@
  * Page views alone cannot answer the question that matters: where do people
  * stop? These mark the steps between landing and becoming an engaged user.
  *
- * Events go to /api/track, which stores anonymous counts in Supabase
- * (supabase/funnel_events.sql). Never pass anything identifying (email, user
- * id, code, prompts): the route drops any field it does not expect, and the
- * privacy policy promises these counts carry none of that.
+ * Events go to /api/track, which stores them in Supabase
+ * (supabase/funnel_events.sql) with the signed-in account's id and email. The
+ * server reads those from the sign-in cookie, so never pass them from here, nor
+ * code or prompts: the route drops any field it does not expect.
  */
 export type FunnelEvent =
   | 'signup_started'      // clicked a sign-up method on /login

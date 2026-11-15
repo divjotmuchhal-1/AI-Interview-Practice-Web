@@ -1,14 +1,18 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 import { checkRateLimit, rateLimitResponse } from '@/lib/rateLimit';
 import { readJsonCapped } from '@/lib/inputLimits';
 import { obj } from '@/lib/validate';
 
-// Anonymous funnel counts, written to supabase/funnel_events.sql.
+// Funnel events, written to supabase/funnel_events.sql.
 //
-// No login required: signup_started fires before an account exists. Nothing
-// identifying is stored. The IP is read only to key the in-memory rate limit
-// below and is never written anywhere, which is what the privacy policy says.
+// No login required: signup_started fires before an account exists. When the
+// visitor is signed in, the event is stored with their account id and email,
+// read here from the sign-in cookie and never from the request body, so a
+// caller cannot attribute an event to someone else. The IP is read only to key
+// the in-memory rate limit below and is never written anywhere. Privacy policy
+// section 5 describes exactly this.
 
 // One event with a few short fields is well under 200 characters.
 const MAX_TRACK_CHARS = 2_000;
@@ -73,9 +77,25 @@ export async function POST(req: NextRequest) {
     if (value !== undefined) props[key] = value;
   }
 
+  // Who did it, if anyone is signed in. A failed lookup records the step
+  // without an account rather than dropping it.
+  let userId: string | null = null;
+  let email: string | null = null;
+  try {
+    const { data: { user } } = await (await createClient()).auth.getUser();
+    if (user) {
+      userId = user.id;
+      email = user.email ?? null;
+    }
+  } catch {
+    // Logged out, or the auth service is unreachable.
+  }
+
   const { error } = await createAdminClient().rpc('record_funnel_event', {
     p_event: event,
     p_props: props,
+    p_user_id: userId,
+    p_email: email,
   });
   // Logged so a missing table or a broken function shows up in the server logs
   // instead of silently dropping every event for weeks.

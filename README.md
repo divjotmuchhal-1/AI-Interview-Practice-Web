@@ -28,7 +28,7 @@ app/                  Routes and API endpoints
     stripe/           checkout (one-time pack), portal (legacy subscribers), webhook
     report/           "Report issue" inserts into Supabase (service role)
     research/         In-app micro-survey answers
-    track/            Anonymous funnel events (no login, no user id, no IP stored)
+    track/            Funnel events, with the signed-in account's id and email (no IP stored)
   practice/           The authenticated app (single client page, screen switcher)
   login/  auth/       Supabase auth pages and OAuth/email callback
   terms/  privacy/  accessibility/   Public legal pages
@@ -128,7 +128,9 @@ paywall questions are asked once per browser (tracked in `localStorage`).
 completed, scenario opened, session started and completed, upgrade clicked) to
 `/api/track` with `navigator.sendBeacon`, so events fired just before a redirect
 to Google or Stripe still arrive. The route keeps only the fields each event is
-allowed to carry and stores anonymous counts in `funnel_events`. The event list
+allowed to carry and stores the event in `funnel_events` with the signed-in
+account's id and email, read from the sign-in cookie on the server (null for
+logged-out steps such as starting a sign-up). The event list
 lives in three places that must change together: `FunnelEvent` in
 `lib/track.ts`, `EVENTS` in `app/api/track/route.ts`, and the check constraint in
 `supabase/funnel_events.sql`.
@@ -195,7 +197,7 @@ in the Supabase dashboard.
 | `session_starts.sql` | One row per session start | Starts and abandonment are not recorded |
 | `session_progress.sql` | Heartbeat columns on `session_starts` | Progress inside a session is not recorded |
 | `user_research.sql` | Micro-survey answers | Survey answers are not saved |
-| `funnel_events.sql` | Anonymous funnel counts, with a 5,000-per-hour ceiling | Funnel events are dropped and logged as errors; the app still works |
+| `funnel_events.sql` | Funnel events per account (id and email), with a 5,000-per-hour ceiling. Re-run it to upgrade the first, anonymous version | Funnel events are dropped and logged as errors; the app still works |
 | `user_overview.sql`, `session_history.sql`, `dashboard.sql` | Read-only admin views (service role only) | Nothing in the app reads them |
 | `owner_access.sql` | Grants the owner account unlimited credits | Optional |
 

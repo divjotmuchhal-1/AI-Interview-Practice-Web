@@ -41,6 +41,12 @@ export default function PrivacyPage() {
             review and progress screens.
           </li>
           <li>
+            <strong>Product steps.</strong> Which steps of the product you reach, such
+            as opening a scenario, starting or finishing a session, or clicking to buy a
+            pack, recorded with your account email when you are signed in (see
+            section 5).
+          </li>
+          <li>
             <strong>Survey responses.</strong> If you answer one of the short in-app
             questions (for example, why you signed up, whether you have an interview
             coming up, or why you left a session), we store your answers alongside your
@@ -93,10 +99,13 @@ export default function PrivacyPage() {
           browser local storage for product preferences such as onboarding state.
         </p>
         <p>
-          We count how many people reach each step of the product, such as opening a
-          scenario or starting a session. These counts are stored in our own database,
-          use no cookies, and do not follow you to other sites. We never attach your
-          email, account id, IP address, code, or chat messages to them.
+          We record which steps of the product people reach, such as opening a scenario
+          or starting a session, so we can see where people get stuck. When you are
+          signed in, these records include your account id and email; before you sign
+          in, they are anonymous. They are kept in our own database, rely only on the
+          sign-in cookie you already have, and do not follow you to other sites. We
+          never attach your IP address, code, or chat messages to them, and they are
+          deleted with your account.
         </p>
         <p>
           We do not use advertising trackers, we do not run cross-site tracking, and we
