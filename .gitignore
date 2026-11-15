@@ -10,7 +10,15 @@ tsconfig.tsbuildinfo
 # Generated at install time (postinstall copies from node_modules)
 public/monaco/
 
+# AWS deploy tooling: SST state and OpenNext build output
+.sst/
+.open-next/
+
+# Private keys and certificates
+*.pem
+
 # Local tooling and OS noise
 .claude/
 .DS_Store
 *.log
+.vercel
