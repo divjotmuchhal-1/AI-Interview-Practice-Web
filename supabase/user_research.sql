@@ -82,6 +82,13 @@ where a.key <> 'note'
 group by 1, 2, 3
 order by moment, question, n desc;
 
+-- Both views run as their owner, so they read past the RLS on user_research,
+-- and Supabase grants every new object in public to anon and authenticated by
+-- default. research_answers carries emails and free text. Without these lines
+-- anyone holding the anon key, which ships in the browser bundle, could read it.
+revoke all on research_answers from anon, authenticated, public;
+revoke all on research_tally   from anon, authenticated, public;
+
 
 -- ---------------------------------------------------------------------------
 -- Reading the results.
