@@ -88,7 +88,7 @@ export default function PrivacyPage() {
           <li><strong>Supabase</strong>: authentication and database hosting (account data, session history).</li>
           <li><strong>Stripe</strong>: payment processing and billing records.</li>
           <li><strong>Anthropic</strong>: AI coaching and grading (session content, as described above).</li>
-          <li><strong>Vercel</strong>: hosting and standard request logs.</li>
+          <li><strong>Amazon Web Services</strong>: hosting and standard request logs.</li>
           <li><strong>Google</strong>: if you choose to sign in with Google, it verifies your
             identity and provides your email address. We never receive your Google password.</li>
           <li><strong>Cloudflare</strong>: page-view analytics (pages visited, referring

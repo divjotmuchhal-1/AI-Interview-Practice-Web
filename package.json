@@ -26,6 +26,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "sst": "4.17.2",
     "typescript": "^5"
   }
 }
