@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import * as Sentry from '@sentry/nextjs';
 
 // Last-resort boundary: catches errors thrown by the root layout itself, which
 // app/error.tsx sits below and therefore cannot catch. Next.js swaps out the
@@ -16,7 +15,7 @@ export default function GlobalError({
   error: Error & { digest?: string };
 }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    console.error(error);
   }, [error]);
 
   return (
@@ -65,7 +64,7 @@ export default function GlobalError({
               maxWidth: '340px',
               lineHeight: 1.5,
             }}>
-              This one is on us, and it has been reported automatically. Reloading usually fixes it.
+              This one is on us. Reloading usually fixes it.
             </p>
             {error.digest && (
               <p style={{

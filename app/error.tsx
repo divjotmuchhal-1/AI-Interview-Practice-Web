@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import * as Sentry from '@sentry/nextjs';
 
 // Route-level boundary: catches render errors anywhere below the root layout.
 // Errors thrown by the root layout itself escape this and are caught by
@@ -15,9 +14,7 @@ export default function AppError({
 }) {
   useEffect(() => {
     // Without this the boundary swallows the error: the user sees the fallback
-    // and Sentry never hears about it, which is exactly the crash we most need
-    // to know about.
-    Sentry.captureException(error);
+    // and the browser console never shows what threw.
     console.error(error);
   }, [error]);
 

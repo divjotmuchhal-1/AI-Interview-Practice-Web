@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 
 const TITLE = 'AI OA & Coding Interview Prep: Debug Real Code with an AI Coach';
@@ -60,8 +59,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
         {children}
-        {/* Page views and funnel data. No cookies, no config needed on Vercel. */}
-        <Analytics />
       </body>
     </html>
   );

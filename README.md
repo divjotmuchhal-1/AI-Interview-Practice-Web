@@ -10,7 +10,7 @@ review, and multi-file systems debugging.
 
 Stack: **Next.js 15 (App Router) · React 19 · Supabase (auth + Postgres) ·
 Stripe (one-time session packs) · Anthropic API (coaching + grading) · Monaco
-(editor, self-hosted) · Pyodide / sql.js (in-browser Python and SQLite) · Sentry**.
+(editor, self-hosted) · Pyodide / sql.js (in-browser Python and SQLite)**.
 
 ## Directory map
 
@@ -28,6 +28,7 @@ app/                  Routes and API endpoints
     stripe/           checkout (one-time pack), portal (legacy subscribers), webhook
     report/           "Report issue" inserts into Supabase (service role)
     research/         In-app micro-survey answers
+    track/            Anonymous funnel events (no login, no user id, no IP stored)
   practice/           The authenticated app (single client page, screen switcher)
   login/  auth/       Supabase auth pages and OAuth/email callback
   terms/  privacy/  accessibility/   Public legal pages
@@ -123,6 +124,15 @@ moments (first session start, abandoning a session, leaving the review screen,
 leaving the paywall) and posts answers to `/api/research`. The first-session and
 paywall questions are asked once per browser (tracked in `localStorage`).
 
+**Funnel events.** `lib/track.ts` sends six named steps (sign-up started and
+completed, scenario opened, session started and completed, upgrade clicked) to
+`/api/track` with `navigator.sendBeacon`, so events fired just before a redirect
+to Google or Stripe still arrive. The route keeps only the fields each event is
+allowed to carry and stores anonymous counts in `funnel_events`. The event list
+lives in three places that must change together: `FunnelEvent` in
+`lib/track.ts`, `EVENTS` in `app/api/track/route.ts`, and the check constraint in
+`supabase/funnel_events.sql`.
+
 ## Stylesheets
 
 `app/globals.css` only imports the partials in `app/styles/` in a fixed cascade
@@ -151,8 +161,6 @@ Copy `.env.local.example` to `.env.local` and fill in real values:
 | `STRIPE_PRICE_ID` | **secret** | The session pack price. Must be a **one-time** price: a recurring price fails checkout with `price_mode_mismatch` |
 | `STRIPE_WEBHOOK_SECRET` | **secret** | Webhook signature verification |
 | `NEXT_PUBLIC_APP_URL` | public | Base URL for Stripe redirects |
-| `NEXT_PUBLIC_SENTRY_DSN` | public | Optional. Enables Sentry error reporting; unset disables it |
-| `SENTRY_AUTH_TOKEN` | **secret** | Optional. Uploads source maps at build time |
 
 ### Secret handling rules
 
@@ -187,6 +195,7 @@ in the Supabase dashboard.
 | `session_starts.sql` | One row per session start | Starts and abandonment are not recorded |
 | `session_progress.sql` | Heartbeat columns on `session_starts` | Progress inside a session is not recorded |
 | `user_research.sql` | Micro-survey answers | Survey answers are not saved |
+| `funnel_events.sql` | Anonymous funnel counts, with a 5,000-per-hour ceiling | Funnel events are dropped and logged as errors; the app still works |
 | `user_overview.sql`, `session_history.sql`, `dashboard.sql` | Read-only admin views (service role only) | Nothing in the app reads them |
 | `owner_access.sql` | Grants the owner account unlimited credits | Optional |
 
@@ -223,6 +232,7 @@ could paste a huge payload and bill it as input tokens.
 | `/api/sessions/progress` | 300,000 chars | events capped at 2,000 items / 250,000 chars |
 | `/api/report` | 200,000 chars | description truncated to 5,000 before insert |
 | `/api/research` | 20,000 chars | free-text note truncated to 2,000 |
+| `/api/track` | 2,000 chars | known events only, per-event field allow-list, 60/min per IP, 5,000/hour overall |
 
 Oversized requests get `413` before the body is parsed or forwarded. The largest
 real scenario context is ~5k characters, so these leave wide headroom. The AI caps

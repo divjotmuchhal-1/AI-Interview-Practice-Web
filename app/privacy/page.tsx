@@ -15,7 +15,7 @@ export default function PrivacyPage() {
 
       <main className="legal-body">
         <h1>Privacy Policy</h1>
-        <p className="legal-updated">Last updated: July 2026</p>
+        <p className="legal-updated">Last updated: November 2026</p>
 
         <p>
           This policy explains what data AI Interview Practice (the &quot;Service&quot;)
@@ -82,10 +82,7 @@ export default function PrivacyPage() {
           <li><strong>Supabase</strong>: authentication and database hosting (account data, session history).</li>
           <li><strong>Stripe</strong>: payment processing and billing records.</li>
           <li><strong>Anthropic</strong>: AI coaching and grading (session content, as described above).</li>
-          <li><strong>Vercel</strong>: hosting, standard request logs, and privacy-friendly
-            product analytics (see section 5).</li>
-          <li><strong>Sentry</strong>: error monitoring, so crashes can be found and fixed.
-            Configured not to send personal information and not to record your screen.</li>
+          <li><strong>Vercel</strong>: hosting and standard request logs.</li>
           <li><strong>Google</strong>: if you choose to sign in with Google, it verifies your
             identity and provides your email address. We never receive your Google password.</li>
         </ul>
@@ -96,12 +93,10 @@ export default function PrivacyPage() {
           browser local storage for product preferences such as onboarding state.
         </p>
         <p>
-          We use <strong>Vercel Analytics</strong> to count how many people reach each
-          step of the product, such as opening a scenario or starting a session. It is
-          cookieless, does not follow you to other sites, and we never attach your
-          email, account id, code, or chat messages to these counts. We also use
-          <strong> Sentry</strong> to record technical errors, configured not to send
-          personal information and not to record your screen.
+          We count how many people reach each step of the product, such as opening a
+          scenario or starting a session. These counts are stored in our own database,
+          use no cookies, and do not follow you to other sites. We never attach your
+          email, account id, IP address, code, or chat messages to them.
         </p>
         <p>
           We do not use advertising trackers, we do not run cross-site tracking, and we
