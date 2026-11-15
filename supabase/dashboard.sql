@@ -100,7 +100,9 @@ select
   -- Your own accounts. 22 of the 94 session starts are yours, which is enough
   -- to make every rate wrong if you forget. Sort or filter on this rather than
   -- hiding the rows, so the table really does hold everything.
-  (u.email in ('divjotmuchhal@gmail.com', 'dmuchhal@terpmail.umd.edu'))
+  -- The +test address is the account used to test staging and the AWS move.
+  (u.email in ('divjotmuchhal@gmail.com', 'dmuchhal@terpmail.umd.edu',
+               'divjotmuchhal+test@gmail.com'))
                                                         as staff,
   u.id                                                  as user_id
 
