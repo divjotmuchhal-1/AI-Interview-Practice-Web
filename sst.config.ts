@@ -143,8 +143,10 @@ export default $config({
     });
 
     // ── Alarms ───────────────────────────────────────────────────────────────
-    // Both email the AlertEmail address. AWS sends a confirmation email the
-    // first time; alarms are silent until that link is clicked.
+    // Both email the AlertEmail address when they fire and again when they
+    // recover, so an alert is never left wondering whether the problem stopped.
+    // AWS sends a confirmation email the first time; alarms are silent until
+    // that link is clicked.
     const alerts = new aws.sns.Topic('Alerts');
     new aws.sns.TopicSubscription('AlertsEmail', {
       topic: alerts.arn,
@@ -181,6 +183,7 @@ export default $config({
       comparisonOperator: 'GreaterThanOrEqualToThreshold',
       treatMissingData: 'notBreaching',
       alarmActions: [alerts.arn],
+      okActions: [alerts.arn],
     });
 
     // Requests turned away because all 10 concurrent slots were busy. If this
@@ -197,6 +200,7 @@ export default $config({
       comparisonOperator: 'GreaterThanOrEqualToThreshold',
       treatMissingData: 'notBreaching',
       alarmActions: [alerts.arn],
+      okActions: [alerts.arn],
     });
 
     return { url: site.url };
