@@ -1,6 +1,7 @@
 'use client';
 
-export const dynamic = 'force-dynamic';
+// Rendered per request by app/login/layout.tsx. Route segment config such as
+// `dynamic` is ignored in a client component, so it cannot live here.
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';

@@ -23,6 +23,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // API responses are per user. Nothing caches them today, but saying so
+        // explicitly means no CDN in front of the app (CloudFront on AWS) can
+        // ever store one person's response and hand it to someone else.
+        source: '/api/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'private, no-store' },
+        ],
+      },
+      {
         source: '/:path*',
         headers: [
           // No page in this app should ever be framed (clickjacking defense).
