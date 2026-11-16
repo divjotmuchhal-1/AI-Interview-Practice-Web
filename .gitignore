@@ -10,9 +10,11 @@ tsconfig.tsbuildinfo
 # Generated at install time (postinstall copies from node_modules)
 public/monaco/
 
-# AWS deploy tooling: SST state and OpenNext build output
+# AWS deploy tooling: SST state and OpenNext build output, and the type file
+# SST regenerates on every deploy (the app does not import from "sst")
 .sst/
 .open-next/
+sst-env.d.ts
 
 # Private keys and certificates
 *.pem

@@ -152,8 +152,12 @@ export default $config({
       endpoint: secret.alertEmail.value,
     });
 
-    const server = site.nodes.server!.apply((s) => s.nodes.function);
-    const functionName = server.name;
+    const server = site.nodes.server!;
+    const functionName = server.apply((s) => s.nodes.function.name);
+    // SST names the log group with its own random suffix, not the function's,
+    // so it cannot be derived from the function name. Taking it from the log
+    // group resource also makes the filter wait until that group exists.
+    const logGroupName = server.apply((s) => s.nodes.logGroup.apply((group) => group!.name));
 
     // The API routes catch their own failures and log them with console.error
     // rather than crashing, so Lambda's own Errors metric stays at zero even
@@ -162,7 +166,7 @@ export default $config({
     const errorMetric = 'ServerErrorLines';
     const namespace = `aicodingprep/${stage}`;
     new aws.cloudwatch.LogMetricFilter('ServerErrorLines', {
-      logGroupName: $interpolate`/aws/lambda/${functionName}`,
+      logGroupName,
       pattern: '?ERROR ?"Task timed out"',
       metricTransformation: { name: errorMetric, namespace, value: '1' },
     });
