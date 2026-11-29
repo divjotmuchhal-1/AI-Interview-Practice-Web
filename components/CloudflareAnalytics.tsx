@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react';
 // The token is public by design (Cloudflare puts it in every page's HTML), so
 // it lives here rather than in an environment variable. While it is empty,
 // nothing loads.
-const TOKEN = '';
+const TOKEN = 'b549e94671fa4c128329d5b1f0ef9762';
 
 // Only the real site is counted. Local development, Vercel previews and the AWS
 // staging stage all run this same code on other hostnames.
