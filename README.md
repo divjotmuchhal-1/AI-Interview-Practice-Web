@@ -135,6 +135,12 @@ lives in three places that must change together: `FunnelEvent` in
 `lib/track.ts`, `EVENTS` in `app/api/track/route.ts`, and the check constraint in
 `supabase/funnel_events.sql`.
 
+**Page views.** `components/CloudflareAnalytics.tsx` loads Cloudflare Web Analytics
+(no cookies, not tied to accounts) for visits, referrers and countries. It runs
+only on the `aicodingprep.com` hostname, so local development, Vercel previews
+and AWS staging are not counted, and only while its public site token is set.
+Results are in the Cloudflare dashboard under Analytics & Logs → Web Analytics.
+
 ## Stylesheets
 
 `app/globals.css` only imports the partials in `app/styles/` in a fixed cascade

@@ -91,6 +91,9 @@ export default function PrivacyPage() {
           <li><strong>Vercel</strong>: hosting and standard request logs.</li>
           <li><strong>Google</strong>: if you choose to sign in with Google, it verifies your
             identity and provides your email address. We never receive your Google password.</li>
+          <li><strong>Cloudflare</strong>: page-view analytics (pages visited, referring
+            site, country, browser and device type, page load times), as described in
+            section 5.</li>
         </ul>
 
         <h2>5. Cookies and Local Storage</h2>
@@ -106,6 +109,11 @@ export default function PrivacyPage() {
           sign-in cookie you already have, and do not follow you to other sites. We
           never attach your IP address, code, or chat messages to them, and they are
           deleted with your account.
+        </p>
+        <p>
+          We count page views with Cloudflare Web Analytics, so we know how many people
+          visit and where they come from. It does not use cookies or local storage, is
+          not linked to your account, and does not follow you to other sites.
         </p>
         <p>
           We do not use advertising trackers, we do not run cross-site tracking, and we

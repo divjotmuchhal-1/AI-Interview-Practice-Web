@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { PACK_PRICE_USD, PACK_SESSIONS, PACK_VALID_DAYS } from '@/lib/sessionLimits';
+import CloudflareAnalytics from '@/components/CloudflareAnalytics';
 import './globals.css';
 
 const TITLE = 'AI OA & Coding Interview Prep: Debug Real Code with an AI Coach';
@@ -68,6 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
         {children}
+        <CloudflareAnalytics />
       </body>
     </html>
   );
