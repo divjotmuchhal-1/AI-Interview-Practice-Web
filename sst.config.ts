@@ -22,6 +22,30 @@ const PRODUCTION_DOMAIN = 'aicodingprep.com';
 // is filled in, so a production stack cannot be created by accident.
 const PRODUCTION_CERT_ARN = 'arn:aws:acm:us-east-1:665767707711:certificate/a5f72b3f-96a9-480d-822e-f0d6987e657c';
 
+// Runs in CloudFront before a request reaches the server function. Bots probe
+// every site for WordPress, PHP and dotfiles (/wp-login.php, /.env, /.git), and
+// each probe used to wake a server instance to render the 404 page. A burst of
+// them filled the account's concurrency limit on 2026-12-27 and throttled real
+// requests. The app serves none of these paths, so CloudFront answers them with
+// a 404 itself. /.well-known/ stays open for standard verification files.
+// String.raw keeps the regex backslashes intact.
+const SCANNER_FILTER = String.raw`
+  {
+    const p = event.request.uri.toLowerCase();
+    if (
+      /\.(php\d?|aspx?|jsp|cgi|env|ini|bak|old|swp|sql|sqlite|log|ya?ml)$/.test(p) ||
+      /^\/(wp-|wordpress|phpmyadmin|cgi-bin|xmlrpc)/.test(p) ||
+      /\/\.(?!well-known\/)/.test(p)
+    ) {
+      return {
+        statusCode: 404,
+        statusDescription: 'Not Found',
+        headers: { 'cache-control': { value: 'no-store' } },
+      };
+    }
+  }
+`;
+
 export default $config({
   app(input) {
     const production = input?.stage === 'production';
@@ -113,6 +137,8 @@ export default $config({
       // No warmer: it would invoke the server on a schedule forever. A cold
       // start costs a second or two on the first request after idle time.
       warm: 0,
+
+      edge: { viewerRequest: { injection: SCANNER_FILTER } },
 
       // OpenNext refuses to build a Next.js major more than two years past its
       // release, and Next.js 15 came out in October 2024. The Next.js team still
