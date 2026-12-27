@@ -20,7 +20,7 @@ const PRODUCTION_DOMAIN = 'aicodingprep.com';
 // in us-east-1 (CloudFront only reads certificates from there) and validated
 // through Cloudflare DNS. Not a secret. Production refuses to deploy until it
 // is filled in, so a production stack cannot be created by accident.
-const PRODUCTION_CERT_ARN = '';
+const PRODUCTION_CERT_ARN = 'arn:aws:acm:us-east-1:665767707711:certificate/a5f72b3f-96a9-480d-822e-f0d6987e657c';
 
 export default $config({
   app(input) {
