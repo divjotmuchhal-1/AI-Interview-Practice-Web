@@ -43,6 +43,10 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           // This app never needs these browser capabilities.
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
+          // Browsers must use HTTPS for this site for the next two years. Vercel
+          // added this header on its own; CloudFront does not, so it is set here
+          // with the same value.
+          { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
         ],
       },
     ];
