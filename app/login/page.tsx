@@ -10,6 +10,29 @@ import { track } from '@/lib/track';
 
 type Mode = 'sign_in' | 'sign_up' | 'forgot' | 'reset';
 
+/**
+ * Supabase refuses to send a sign-up or reset email when the project's hourly
+ * email limit (Authentication → Rate Limits) is used up. Without a custom SMTP
+ * sender it also refuses any address outside the project's team. Its own
+ * messages ("email rate limit exceeded") read as if the person did something
+ * wrong, and someone signing up usually just leaves. Google sign-in sends no
+ * email, so the sign-up message points there. Returns null for other errors.
+ */
+function emailNotSentMessage(
+  err: { code?: string; status?: number; message: string },
+  mode: 'sign_up' | 'forgot',
+): string | null {
+  const notSent =
+    err.code === 'over_email_send_rate_limit' ||
+    err.code === 'email_address_not_authorized' ||
+    // Older responses carry no code, only the message.
+    /email rate limit/i.test(err.message);
+  if (!notSent) return null;
+  return mode === 'sign_up'
+    ? 'We couldn’t send your confirmation email right now. Use Continue with Google above to sign up instantly, or try again in a little while.'
+    : 'We couldn’t send the reset email right now. Please try again in a little while.';
+}
+
 function EyeIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -90,7 +113,7 @@ export default function LoginPage() {
           data: { name },
         },
       });
-      if (error) setError(error.message);
+      if (error) setError(emailNotSentMessage(error, 'sign_up') ?? error.message);
       else {
         track('signup_completed', { method: 'email' });
         setInfo('Check your email for a confirmation link.');
@@ -100,7 +123,7 @@ export default function LoginPage() {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${location.origin}/auth/callback?type=recovery`,
       });
-      if (error) setError(error.message);
+      if (error) setError(emailNotSentMessage(error, 'forgot') ?? error.message);
       else setInfo('Password reset email sent.');
 
     } else if (mode === 'reset') {
