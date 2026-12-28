@@ -9,9 +9,10 @@
  *   production  aicodingprep.com, live keys
  *
  * Cost: nothing here bills by the hour. No VPC, NAT gateway, EC2, RDS, warmers
- * or provisioned concurrency. Spend is also capped outside this file by the
- * Lambda concurrency quota (10), AWS Budgets alerts, and the project spend
- * limit set in AWS Settings once the account is on the Paid plan.
+ * or provisioned concurrency. Reserved concurrency (see `transform` below) caps
+ * how many copies of each function can run at once, and spend is also capped
+ * outside this file by AWS Budgets alerts and the project spend limit set in
+ * AWS Settings.
  */
 
 const PRODUCTION_DOMAIN = 'aicodingprep.com';
@@ -164,6 +165,17 @@ export default $config({
           // Logs are for debugging recent problems; two weeks keeps storage
           // cost at zero in practice.
           args.logging = { ...args.logging, retention: '2 weeks' };
+          // At most this many copies of the server run at once. Requests past
+          // the cap are throttled and the ServerThrottles alarm emails. The cap
+          // bounds the bill if bots flood the site: 100 copies at 1 GB cost
+          // about $6 an hour. The account limit is 1000, shared by every
+          // function in the account.
+          args.concurrency = { reserved: production ? 100 : 10 };
+        },
+        // The app has no next/image, so only bots ever reach the image
+        // optimizer. Five copies is plenty for that and keeps it cheap.
+        imageOptimizer: (args) => {
+          args.concurrency = { reserved: 5 };
         },
       },
     });
@@ -212,8 +224,9 @@ export default $config({
       okActions: [alerts.arn],
     });
 
-    // Requests turned away because all 10 concurrent slots were busy. If this
-    // fires, traffic has outgrown the account's concurrency quota.
+    // Requests turned away because every reserved copy of the server was busy
+    // (the cap is set in `transform` above). If this fires and no bot flood
+    // explains it, real traffic has outgrown the cap, so raise it.
     new aws.cloudwatch.MetricAlarm('ServerThrottles', {
       alarmDescription: `aicodingprep ${stage}: requests were throttled at the Lambda concurrency limit.`,
       namespace: 'AWS/Lambda',
